@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Irvine, CA — Western Interstate Road Trip Planner</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Pure Interstate Network &middot; Starting at Irvine, CA</span>
+        </div>
+        <h1>Western U.S. Road Trip Planner</h1>
+      </div>
+      <div class="header-actions">
+        <button data-preset="desert" class="btn preset-btn">Southwest Desert</button>
+        <button data-preset="pacific" class="btn preset-btn">I-5 Pacific Run</button>
+        <button data-preset="rockies" class="btn preset-btn">Vegas &amp; Rockies</button>
+        <button data-preset="grand" class="btn preset-btn">Grand West Loop</button>
+        <button id="clearBtn" class="btn btn-ghost">Clear</button>
+        <button id="themeBtn" class="btn btn-ghost" title="Toggle light/dark theme">Dark</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="map-toolbar">
+          <div class="radius-group">
+            <span class="muted">From Irvine:</span>
+            <button data-radius="all" class="radius-btn active">All</button>
+            <button data-radius="6" class="radius-btn">&le; 6h</button>
+            <button data-radius="12" class="radius-btn">&le; 12h</button>
+            <button data-radius="18" class="radius-btn">&le; 18h</button>
+          </div>
+          <div class="toggle-group">
+            <label class="check-label"><input id="toggleShields" type="checkbox" checked /><span>Shields</span></label>
+            <label class="check-label"><input id="toggleStates" type="checkbox" checked /><span>States</span></label>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <svg id="mapSvg" viewBox="0 0 820 690" role="img" aria-label="Interactive Western United States Interstate Map">
+            <g id="layer-states"></g>
+            <g id="layer-state-labels"></g>
+            <g id="layer-highways"></g>
+            <g id="layer-route-glow"></g>
+            <g id="layer-route"></g>
+            <g id="layer-shields"></g>
+            <g id="layer-junctions"></g>
+            <g id="layer-cities"></g>
+          </svg>
+
+          <div id="tooltip" class="tooltip hidden">
+            <div class="tt-title" id="tt-title"></div>
+            <div class="tt-metrics tabular-nums" id="tt-metrics"></div>
+            <div class="tt-route" id="tt-route"></div>
+            <div class="tt-hint" id="tt-hint"></div>
+          </div>
+
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--primary)"></span>Irvine (Start)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Trip Stop</span>
+            <span class="legend-item"><span class="legend-line" style="background:var(--primary)"></span>Active Route</span>
+            <span class="legend-item"><span class="legend-line" style="background:var(--muted);opacity:.55"></span>Interstate</span>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          <span>Click any city on the map to add or remove it from your trip.</span>
+          <span style="font-style:italic">Approx. Interstate miles &middot; No non-interstate shortcuts (e.g. Vegas &rarr; Reno skips US-95).</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card card-pad">
+          <div class="section-head">
+            <span class="section-title">Trip Summary</span>
+            <label class="check-label"><input id="roundTripToggle" type="checkbox" checked /><span>Round trip</span></label>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Distance</div>
+              <div id="kpi-miles" class="kpi-value tabular-nums">0 mi</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Drive Time</div>
+              <div id="kpi-time" class="kpi-value tabular-nums">0h 0m</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Est. Drive Days</div>
+              <div id="kpi-days" class="kpi-value tabular-nums">0 days</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Est. Gas Cost</div>
+              <div id="kpi-cost" class="kpi-value tabular-nums">$0</div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button id="optimizeBtn" class="btn btn-primary">Optimize Order</button>
+            <button id="shareBtn" class="btn">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tabs">
+            <button data-tab="itinerary" class="tab-btn active">Itinerary (<span id="stopCount">0</span>)</button>
+            <button data-tab="cities" class="tab-btn">All Cities (<span id="cityCount">0</span>)</button>
+          </div>
+          <div id="panel-itinerary" class="tab-body">
+            <div id="tab-itinerary" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+          <div id="panel-cities" class="tab-body hidden">
+            <input id="citySearch" class="search-input" type="text" placeholder="Filter cities or states..." />
+            <div id="cityList" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="section-head">
+            <span class="section-title">Driving &amp; Fuel Settings</span>
+          </div>
+          <div class="slider-list">
+            <div class="slider-item">
+              <label><span class="muted">Avg. Interstate Speed</span><span id="val-speed" class="mono tabular-nums">65 mph</span></label>
+              <input id="opt-speed" type="range" min="50" max="80" step="1" value="65" />
+            </div>
+            <div class="slider-item">
+              <label><span class="muted">Vehicle MPG</span><span id="val-mpg" class="mono tabular-nums">28 mpg</span></label>
+              <input id="opt-mpg" type="range" min="14" max="55" step="1" value="28" />
+            </div>
+            <div class="slider-item">
+              <label><span class="muted">Gas Price</span><span id="val-gas" class="mono tabular-nums">$4.50 / gal</span></label>
+              <input id="opt-gas" type="range" min="2.5" max="6.5" step="0.1" value="4.5" />
+            </div>
+            <div class="slider-item">
+              <label><span class="muted">Max Driving / Day</span><span id="val-hours" class="mono tabular-nums">8 hrs</span></label>
+              <input id="opt-hours" type="range" min="4" max="12" step="1" value="8" />
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="src/data.js"></script>
+  <script src="src/routing.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

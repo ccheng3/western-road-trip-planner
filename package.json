@@ -1,0 +1,13 @@
+{
+  "name": "western-road-trip-planner",
+  "version": "1.0.0",
+  "description": "Interactive Western U.S. Interstate road trip planner starting from Irvine, CA (zero dependencies).",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
